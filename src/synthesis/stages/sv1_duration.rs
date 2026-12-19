@@ -1,0 +1,68 @@
+mod configuration;
+mod encoding;
+mod frontend;
+mod postprocess;
+
+use crate::synthesis::voice::{PreparedTree, Result, VoiceError};
+
+use super::duration::{DurationPrediction, DurationRecord, DurationResult};
+use configuration::Configuration;
+
+pub struct Sv1DurationStage<'a> {
+    tree: &'a PreparedTree,
+    children: [usize; 6],
+    configuration: Configuration,
+}
+
+pub struct Sv1DurationResult {
+    pub result: DurationResult,
+
+    pub record_seconds: Vec<f64>,
+}
+
+impl<'a> Sv1DurationStage<'a> {
+    pub fn prepare(tree: &'a PreparedTree) -> Result<Self> {
+        let (configuration, children) = configuration::validate(tree)?;
+        Ok(Self {
+            tree,
+            children,
+            configuration,
+        })
+    }
+
+    pub fn predict_explicit(&self, records: &[DurationRecord]) -> Result<Sv1DurationResult> {
+        self.predict_explicit_with_scales(records, None)
+    }
+
+    pub fn predict_explicit_with_scales(&self, records: &[DurationRecord], scales: Option<&[f32]>) -> Result<Sv1DurationResult> {
+        let phones = frontend::prepare(self.tree, self.children[0], records)?;
+        let scalars = if phones.is_empty() {
+            Vec::new()
+        } else {
+            let features =
+                encoding::encode(self.tree, &self.children, self.configuration, &phones)?;
+            let scalars = self.tree.execute_node(self.children[1], &features)?;
+            if scalars.len() != phones.len() || scalars.iter().any(|value| !value.is_finite()) {
+                return Err(VoiceError::new(
+                    "SV1 duration must produce one finite scalar per phone",
+                ));
+            }
+            scalars
+        };
+        let (durations, record_seconds) =
+            postprocess::execute(self.tree, self.children[0], records, &scalars, scales)?;
+        Ok(Sv1DurationResult {
+            result: DurationResult {
+                natural_frames: durations.iter().map(|phone|phone.frames).collect(),
+                durations,
+                prediction: DurationPrediction {
+                    phones,
+                    scalars,
+                    impulse_values: Vec::new(),
+                    impulse_positions: Vec::new(),
+                },
+            },
+            record_seconds,
+        })
+    }
+}

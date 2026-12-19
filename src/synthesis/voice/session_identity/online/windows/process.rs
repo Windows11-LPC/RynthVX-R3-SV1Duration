@@ -1,0 +1,93 @@
+use std::{
+    ffi::OsString,
+    os::windows::ffi::OsStringExt,
+    path::{Path, PathBuf},
+};
+
+use super::{Result, VoiceError, native::*};
+
+pub(super) const EDITOR_NAME: &str = "synthv-studio.exe";
+
+pub(super) fn candidate_process_ids() -> Result<Vec<u32>> {
+    let snapshot = Handle::snapshot(SNAP_PROCESS, 0)?;
+    let mut entry = ProcessEntry::new();
+    let mut processes = Vec::new();
+
+    let mut found = unsafe { Process32FirstW(snapshot.0, &mut entry) };
+    while found != 0 {
+        if wide_path(&entry.exe_file)
+            .as_os_str()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(EDITOR_NAME)
+        {
+            processes.push(entry.process_id);
+        }
+
+        found = unsafe { Process32NextW(snapshot.0, &mut entry) };
+    }
+
+    if unsafe { GetLastError() } != ERROR_NO_MORE_FILES {
+        return Err(api_error("Process32NextW"));
+    }
+    Ok(processes)
+}
+
+pub(super) fn image_path(process: &Handle) -> Result<PathBuf> {
+    let mut buffer = vec![0u16; 32768];
+    let mut length = buffer.len() as u32;
+
+    if unsafe { QueryFullProcessImageNameW(process.0, 0, buffer.as_mut_ptr(), &mut length) } == 0 {
+        return Err(api_error("QueryFullProcessImageNameW"));
+    }
+    if length == 0 || length as usize >= buffer.len() {
+        return Err(VoiceError::new("The selected process executable path is invalid."));
+    }
+    let path = PathBuf::from(OsString::from_wide(&buffer[..length as usize]));
+    if !path
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case(EDITOR_NAME))
+    {
+        return Err(VoiceError::new("The selected process is not Synthesizer V Studio."));
+    }
+    Ok(path)
+}
+
+pub(super) fn main_module(process_id: u32, executable: &Path) -> Result<(usize, usize)> {
+    let snapshot = Handle::snapshot(SNAP_MODULE, process_id)?;
+    let mut entry = ModuleEntry::new();
+
+    if unsafe { Module32FirstW(snapshot.0, &mut entry) } == 0 {
+        return Err(api_error("Module32FirstW"));
+    }
+    let module_path = wide_path(&entry.exe_path);
+    let module_name = wide_path(&entry.module_name);
+    if entry.process_id != process_id
+        || !module_name
+            .as_os_str()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(EDITOR_NAME)
+        || !std::fs::canonicalize(module_path)?
+            .as_os_str()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(
+                &std::fs::canonicalize(executable)?
+                    .as_os_str()
+                    .to_string_lossy(),
+            )
+        || entry.base_address.is_null()
+        || entry.image_size == 0
+    {
+        return Err(VoiceError::new(
+            "Could not identify the original editor's main module; model context was not read.",
+        ));
+    }
+    Ok((entry.base_address as usize, entry.image_size as usize))
+}
+
+fn wide_path(text: &[u16]) -> PathBuf {
+    let end = text
+        .iter()
+        .position(|unit| *unit == 0)
+        .unwrap_or(text.len());
+    PathBuf::from(OsString::from_wide(&text[..end]))
+}

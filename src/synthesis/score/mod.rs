@@ -1,0 +1,38 @@
+mod context;
+pub(crate) mod legato;
+pub(crate) mod gaps;
+mod automation;
+pub(in crate::synthesis) mod lyrics;
+mod options;
+mod owner;
+mod model_phones;
+mod performance;
+mod pitch;
+mod saved_pitch;
+mod imported_expression;
+pub mod sv1;
+pub(in crate::synthesis) mod pronunciation;
+mod records;
+pub mod phonemes;
+mod retakes;
+pub(crate) mod vietnamese;
+mod types;
+mod voice_binding;
+mod voice_options;
+mod render_input;
+
+pub use lyrics::LyricFrontend;
+pub use pronunciation::special::spelling as dictionary_spelling;
+pub use owner::{prepare_owner, prepare_owner_for_voice};
+pub use performance::PreparedPerformanceControls;
+pub use pitch::PreparedPitchControls;
+pub use automation::PreparedAutomation;
+pub(in crate::synthesis) use lyrics::{dictionary_syllables,spanish_spelling};
+pub(crate) use lyrics::english::split as split_english_phones;
+pub(in crate::synthesis) use pronunciation::dictionary_transcription;
+pub use types::{ExplicitScore, F0PostRestSplit, PreparedPhrase, ScoreNote, ScorePhone,PhoneSource};
+pub use voice_binding::validate_voice;
+
+pub const SAMPLE_RATE: u32 = 48_000;
+pub const HOP_SAMPLES: usize = 240;
+pub const FRAME_SECONDS: f64 = HOP_SAMPLES as f64 / SAMPLE_RATE as f64;

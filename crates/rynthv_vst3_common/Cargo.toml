@@ -1,0 +1,29 @@
+[package]
+name = "rynthv_vst3_common"
+version = "1.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rynthvx = { path = "../.." }
+vst3 = "=0.3.0"
+eframe = { version = "=0.36.2", default-features = false, features = ["default_fonts", "wgpu_no_default_features", "accesskit"] }
+egui_extras = { version = "=0.36.2", default-features = false, features = ["svg", "file", "image"] }
+wgpu = { version = "=30.0.1", default-features = false, features = ["std", "wgsl", "dx12", "vulkan"] }
+raw-window-handle = "=0.6.2"
+pollster = "=0.4.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
+uuid = { version = "=1.27.0", features = ["v4"] }
+arboard = "=3.6.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

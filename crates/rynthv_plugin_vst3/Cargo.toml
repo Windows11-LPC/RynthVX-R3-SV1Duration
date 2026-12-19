@@ -1,0 +1,15 @@
+[package]
+name = "rynthv_plugin_vst3"
+version = "1.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rynthvx = { path = "../.." }
+rynthv_vst3_common = { path = "../rynthv_vst3_common" }
+vst3 = "=0.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
