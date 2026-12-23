@@ -36,6 +36,11 @@ class for duration prediction only; this is approximate.
   lacks by reusing the matching `g`-onset entry without its `g` phone. Without
   this, RynthVX turns the whole contiguous Korean note block into a `sil`
   error (red `!`), e.g. for `여 명 이 발 가 와`.
+- `src/synthesis/score/options.rs` — accept SynthV 2's per-note
+  `phonesetOverride` attribute (RynthVX's own edits use `phoneset`). Treating
+  it as unsupported made every such note show a stale-looking `!` even though
+  its phonemes rendered correctly (the attribute was stripped and recorded as
+  a note error).
 
 ## Runtime model location
 

@@ -151,7 +151,12 @@ fn attribute_supported(key: &str, value: &Value, family: VoiceFamily) -> bool {
             .as_str()
             .is_some_and(|id| id.is_empty() || Language::parse(id).is_some()),
 
-        "phoneset" | "advancedDictionary" => value.is_string(),
+        // SV2 projects store the per-note alphabet as `phonesetOverride`
+        // (e.g. korean + xsampa), while RynthVX's own edits use `phoneset`.
+        // Both describe the notation of the same phoneme text; treating the
+        // SV2 spelling as unsupported produced a spurious note error ("!") on
+        // every affected note even though its phonemes rendered correctly.
+        "phoneset" | "phonesetOverride" | "advancedDictionary" => value.is_string(),
         "advancedDictionaryPronunciation" => value.is_object(),
         crate::model::VIETNAMESE_DIALECT_ATTRIBUTE => value
             .as_str()
@@ -406,5 +411,15 @@ mod tests {
         assert!(validate_voice(&voice, "voice", VoiceFamily::R1Std, false, None).is_ok());
         let bad_tone = serde_json::json!({"paramToneShift": 100.0});
         assert!(validate_voice(&bad_tone, "voice", VoiceFamily::R1Std, false, None).is_err());
+    }
+
+    #[test]
+    fn sv2_phoneset_override_is_a_supported_note_attribute() {
+        let value = serde_json::json!("xsampa");
+        for family in [VoiceFamily::Sv2, VoiceFamily::Sv1] {
+            assert!(attribute_supported("phonesetOverride", &value, family));
+            assert!(attribute_supported("phoneset", &value, family));
+            assert!(!attribute_supported("phonesetOverride", &serde_json::json!(4), family));
+        }
     }
 }
