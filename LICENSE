@@ -1,4 +1,16 @@
-MIT License
+MIT License with a Non-Commercial Restriction (MIT-NC)
+
+Copyright (c) 2026 rynthvx (upstream RynthVX)
+Copyright (c) 2026 Windows11-LPC (modifications in this repository)
+
+This repository is a modified version of RynthVX. The original MIT License
+applies to the upstream RynthVX code and is reproduced below in full. The
+modifications in this repository are also made available under the MIT
+License, subject to the additional non-commercial restriction that follows
+the MIT text. Where the restriction conflicts with the upstream MIT License
+for the unmodified upstream code, the upstream MIT License controls.
+
+MIT License (upstream RynthVX)
 
 Copyright (c) 2026 rynthvx
 
@@ -19,3 +31,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Non-Commercial Restriction (modifications only)
+
+The modifications to RynthVX in this repository may be used, copied, modified,
+merged, published, and distributed only for non-commercial purposes. You may
+not use the modifications, or derivative works that incorporate them, for
+commercial purposes or to generate revenue without prior written permission
+from the copyright holder of the modifications.
+
+This is a custom license based on MIT with an added non-commercial condition;
+it is not an OSI-approved or SPDX-listed license.

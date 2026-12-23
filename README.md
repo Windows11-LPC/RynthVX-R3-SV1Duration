@@ -117,3 +117,10 @@ For command line synthesis and diagnostic tool usage, run:
 ```sh
 cargo run --release --locked --bin rynthvx-synth -- --help
 ```
+
+## License
+
+The upstream RynthVX code is licensed under the MIT License. The modifications
+in this repository are provided under the MIT License with an added
+non-commercial restriction (MIT-NC). See [LICENSE](LICENSE). MIT-NC is a
+custom license, not an OSI-approved open-source license.

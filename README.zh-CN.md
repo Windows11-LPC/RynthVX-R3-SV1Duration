@@ -117,3 +117,7 @@ cargo build --release --locked --bins
 ```sh
 cargo run --release --locked --bin rynthvx-synth -- --help
 ```
+
+## 许可协议
+
+上游 RynthVX 代码采用 MIT 许可证。本仓库中的修改在 MIT 许可证基础上增加了非商用限制（MIT-NC），详见 [LICENSE](LICENSE)。MIT-NC 是自定义许可证，不是 OSI 批准的开源许可证。
