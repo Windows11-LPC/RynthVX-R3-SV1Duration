@@ -31,6 +31,11 @@ class for duration prediction only; this is approximate.
 - `src/synthesis/engine/articulation.rs` — clamp `gap_suffix` after short-rest
   restoration rewrites phone lists (fixes `Cached gap suffix exceeds source
   phones`).
+- `src/synthesis/score/lyrics/korean.rs` — look up bare `w`+vowel Korean
+  syllables (`와` → `wa`, `위` → `wi`, etc.) that SynthV 2's Korean dictionary
+  lacks by reusing the matching `g`-onset entry without its `g` phone. Without
+  this, RynthVX turns the whole contiguous Korean note block into a `sil`
+  error (red `!`), e.g. for `여 명 이 발 가 와`.
 
 ## Runtime model location
 

@@ -10,6 +10,25 @@ pub(super) struct Korean {
 }
 
 impl Korean {
+    /// Look up a romanized syllable, working around missing bare `w`+vowel
+    /// entries (와 → wa, 위 → wi) in SynthV 2's Korean dictionary. The
+    /// corresponding `g`-onset syllables are present and contain the same
+    /// glide (`gwa g w a`), so reuse their pronunciation without the onset.
+    fn syllable_phones(&self, syllable: &str) -> Result<Phones> {
+        match self.phones.get(syllable) {
+            Ok(phones) => Ok(phones),
+            Err(error) => {
+                if syllable.starts_with('w')
+                    && let Ok(donor) = self.phones.get(&format!("g{syllable}"))
+                    && donor.first().is_some_and(|phone| phone == "g")
+                {
+                    return Ok(donor[1..].to_vec());
+                }
+                Err(error)
+            }
+        }
+    }
+
     pub(super) fn contextual_word(text: &str) -> bool {
         phonology::syllables(text).is_some()
     }
@@ -25,7 +44,7 @@ impl Korean {
         let romanized = phonology::rewrite(joined);
         let mut phones = romanized
             .iter()
-            .map(|syllable| self.phones.get(syllable))
+            .map(|syllable| self.syllable_phones(syllable))
             .collect::<Result<Vec<_>>>()?;
         if !self.legacy
             && let Some(initial) = phones.first_mut().and_then(|phones| phones.first_mut())
@@ -73,7 +92,7 @@ impl Korean {
                 let parts = phonology::rewrite(parts);
                 parts
                     .into_iter()
-                    .map(|part| self.phones.get(&part))
+                    .map(|part| self.syllable_phones(&part))
                     .collect::<Result<Vec<_>>>()?
             };
             // The dictionary distinguishes voiced onsets from unreleased codas;
